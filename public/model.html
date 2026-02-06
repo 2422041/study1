@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>テクスチャ付きモデルの表示</title>
+    <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+    <style>
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        margin: 0;
+      }
+      input {
+        margin: 10px;
+        padding: 10px;
+        font-size: 16px;
+      }
+      button {
+        padding: 10px;
+        font-size: 16px;
+      }
+    </style>
+</head>
+<body>
+    <input type="text" id="colorInput" placeholder="色を入力（例: red）" />
+    <button id="changeColorButton">色を変更</button>
+
+    <a-scene>
+      <a-assets>
+        <a-asset-item id="walls" src="3D/window 0/scene.gltf"></a-asset-item>
+        
+        <!-- テクスチャの追加 -->
+        <img id="texture1" src="3D/window 1/textures/material_1_baseColor.png" />
+        <img id="texture2" src="3D/window 1/textures/material_baseColor.png" />
+        <img id="texture3" src="3D/window 1/textures/material_metallicRoughness.png" />
+        <img id="texture4" src="3D/window 1/textures/material_normal.png" />
+      </a-assets>
+
+      <a-entity id="wallModel" gltf-model="#walls"  position="-2 1.5 -1" scale="0.01 0.01 0.01" rotation="0 90 0"></a-entity>
+    </a-scene>
+
+    <script>
+        // モデルのテクスチャを設定する関数
+        function setTextures() {
+            const modelEntity = document.getElementById('wallModel');
+
+            // モデルの読み込みが完了したら
+            modelEntity.addEventListener('model-loaded', function () {
+                const obj = modelEntity.getObject3D('mesh');
+                if (obj) {
+                    obj.traverse(node => {
+                        if (node.isMesh) {
+                            // テクスチャを適用
+                            const textureLoader = new THREE.TextureLoader();
+
+                            // ディフューズテクスチャをセット
+                            node.material.map = textureLoader.load('3D/doors_and_windows_in_pripyat_3d/textures/Group_57SG1_diffuse.jpeg');
+                            
+                            // 法線マップをセット (オプション)
+                            if (node.material.normalMap) {
+                                node.material.normalMap = textureLoader.load('3D/doors_and_windows_in_pripyat_3d/textures/Group_57SG1_normal.png');
+                            }
+
+                            // スペキュラ＆グロス設定 (オプション)
+                            if (node.material.specularMap) {
+                                node.material.specularMap = textureLoader.load('3D/doors_and_windows_in_pripyat_3d/textures/Group_57SG1_specularGlossiness.png');
+                            }
+
+                            // マテリアル更新
+                            node.material.needsUpdate = true;
+                        }
+                    });
+                }
+            });
+        }
+
+        // 初期状態でテクスチャを設定
+        setTextures();
+
+        // ボタンがクリックされたときの処理
+        document.getElementById('changeColorButton').addEventListener('click', function () {
+            const color = document.getElementById('colorInput').value; // 入力された色を取得
+            changeColor(color); // 色を変更する関数を呼び出す
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  </head>
+  <body>
+    <a-scene>
+      <a-assets>
+        <a-asset-item id="walls" src="3D/window 4/scene.gltf"></a-asset-item>
+        
+        <!-- テクスチャの追加 -->
+        <img id="wall" src="3D/window 4/textures/07_-_Default_baseColor.png">
+        <img id="wall_normal" src="3D/window 4/textures/07_-_Default_normal.png">
+        <img id="wall_roughness" src="3D/window 4/textures/07_-_Default_metallicRoughness.png">
+      </a-assets>
+      
+      <a-entity gltf-model="#walls" position="0 1 -5" scale="1 1 1">
+        <!-- マテリアルの設定 -->
+        <a-entity 
+          material="
+            src: #wall;
+            normalMap: #wall_normal;
+            roughnessMap: #wall_roughness;">
+        </a-entity>
+      </a-entity>
+
+        <!-- 空の設定 -->
+        <a-sky color="#87CEEB"></a-sky>
+    
+        <!-- 部屋の床と天井 -->
+        <a-box src="3D/laminate_floor_02_4k.blend/textures/laminate_floor_02_diff_4k.jpg" id="floor" position="" rotation="" width="10" height="0.1" depth="10" material="repeat: 10 10"></a-box>
+        <a-box id="ceiling" position="0 5 0" rotation="" width="10" height="0.1" depth="10"></a-box>
+    
+        <!-- 部屋の壁 -->
+        <a-box id="wall1" position="-3.34758 2.5 -5" rotation="" width="10" height="5" depth="0.1" material="" scale="0.3569 1 1"></a-box>
+        <a-box id="wall2" position="0 2.5 5" rotation="0 0 0" width="10" height="5" depth="0.1" color="#FFF"></a-box>
+        <a-box src="3D/concrete_floor_worn_001_4k.blend/textures/concrete_floor_worn_001_diff_4k.jpg" id="wall3" position="5 2.5 0" rotation="0 90 0" width="10" height="5" depth="0.1" color="#FFF"></a-box>
+        <a-box src="3D/concrete_floor_worn_001_4k.blend/textures/concrete_floor_worn_001_diff_4k.jpg" id="wall4" position="-5 2.5 0" rotation="0 90 0" width="10" height="5" depth="0.1" color="#FFF"></a-box>
+        <a-box id="wall1-2" position="3.11635 2.5 -5" rotation="" width="10" height="5" depth="0.1" material="" scale="0.3569 1 1"></a-box>
+        
+        <!-- 3Dモデルのコンテナ -->
+        <a-entity id="modelContainer" position="0 1 -5"></a-entity>
+        <!-- カメラ --><!-- カメラ（移動と視点操作を有効化） -->
+        <a-entity camera position="0 1.6 0" wasd-controls="acceleration: 200" look-controls></a-entity>
+    </a-scene>
+  </body>
+</html>
+

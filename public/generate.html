@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>音声認識と3Dモデル</title>
+    <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+        }
+        #controls {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: black;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+    <div id="controls">
+        <input type="text" id="textInput" placeholder="文章を入力">
+        <button id="showModelButton">モデルを表示</button>
+        <button id="startRecognitionButton">音声認識開始</button>
+        <button id="processGptButton">GPTで処理</button>
+        <p id="statusText"></p>
+        <p id="gptResponseText"></p> <!-- GPTの応答を表示する場所 -->
+        <a id="messageText" style="display: none; color: red;"></a>
+    </div>
+
+    <a-scene>
+        <a-entity id="modelContainer" position="0 1 -5"></a-entity>
+        <a-entity camera position="0 1.6 0"></a-entity>
+        <a-sky color="#ECECEC"></a-sky>
+    </a-scene>
+
+    <script>
+        const loadModel = (modelUrl) => {
+            const modelContainer = document.getElementById('modelContainer');
+
+            // 既存のモデルをクリアする
+            while (modelContainer.firstChild) {
+                modelContainer.removeChild(modelContainer.firstChild);
+            }
+
+            const modelEntity = document.createElement('a-entity');
+            modelEntity.setAttribute('gltf-model', modelUrl);
+            modelEntity.setAttribute('scale', '0.05 0.05 0.05');
+
+            modelContainer.appendChild(modelEntity);
+            document.getElementById('statusText').textContent = 'モデルが読み込まれました。';
+            document.getElementById('messageText').style.display = "none"; // メッセージを隠す
+        };
+
+        document.getElementById('showModelButton').addEventListener('click', () => {
+            const textInput = document.getElementById('textInput').value.trim();
+
+            // テキストが「窓」を含むかをチェック
+            if (textInput.includes('窓')) {
+                // 窓のモデルのURLを指定
+                loadModel('3D/window 2/scene.gltf'); // ここでモデルのURLを指定
+                document.getElementById('messageText').style.display = "none"; // メッセージを隠す
+            } else {
+                // モデルが存在しない場合のメッセージを表示
+                document.getElementById('messageText').textContent = '「窓」と認識されません。';
+                document.getElementById('messageText').style.display = "block"; // メッセージを見えるようにする
+            }
+        });
+
+        const startVoiceRecognition = () => {
+            const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.lang = 'ja-JP';
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById('textInput').value = transcript; // 認識結果を入力欄に表示
+                if (transcript.includes('窓')) {
+                    loadModel('3D/window 2/scene.gltf'); // 窓のモデルを表示
+                } else {
+                    document.getElementById('messageText').textContent = '「窓」と認識されません。';
+                    document.getElementById('messageText').style.display = "block"; // メッセージを見えるようにする
+                }
+            };
+
+            recognition.onerror = () => {
+                document.getElementById('messageText').textContent = '音声認識にエラーが発生しました。';
+                document.getElementById('messageText').style.display = "block";
+            };
+
+            recognition.start();
+        };
+
+        document.getElementById('startRecognitionButton').addEventListener('click', startVoiceRecognition);
+
+        // GPTで処理するためのイベントリスナー
+        document.getElementById('processGptButton').addEventListener('click', async () => {
+            const textInput = document.getElementById('textInput').value.trim();
+
+            try {
+                const response = await fetch('https:localhost:3002/process_with_gpt', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ text: textInput })
+                });
+                const data = await response.json();
+
+                if (response.ok) {
+                    // GPTからの応答を表示
+                    document.getElementById('gptResponseText').textContent = data.reply;
+                } else {
+                    document.getElementById('gptResponseText').textContent = 'エラー: ' + data.error;
+                }
+            } catch (error) {
+                document.getElementById('gptResponseText').textContent = 'エラーが発生しました。';
+                console.error('エラー:', error);
+            }
+        });
+
+        window.onload = () => {
+            // 初期状態で特に何もしない
+        };
+    </script>
+</body>
+</html>
